@@ -1,0 +1,28 @@
+name: Goodok regression
+on:
+  push:
+    branches: [feature/prokoshina-goodok]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node tests/search.js
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install playwright==1.51.0
+      - run: python -m playwright install --with-deps chromium
+      - run: python tests/goodok-product-browser.py
+      - run: python tests/server-dates.py
+      - run: python tests/discovery-browser.py
+      - run: python tests/goodok.py

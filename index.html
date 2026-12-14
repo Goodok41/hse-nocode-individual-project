@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta property="og:title" content="Goodok — твоё место для хобби" />
+    <meta property="og:description" content="Мастер-классы, пробные занятия и хобби в Москве и онлайн." />
+    <title>Goodok — твоё место для хобби</title>
+    <meta name="color-scheme" content="only light" />
+    <meta name="theme-color" content="#f6f5f3" />
+    <meta name="description" content="Goodok — мастер-классы, пробные занятия и хобби в Москве." />
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="goodok-product.css" />
+  </head>
+  <body>
+    <a class="skip" href="#main-content">К содержанию</a>
+    <header class="site-header">
+      <div class="container header-inner">
+        <a class="brand" href="#top" aria-label="Goodok, главная"><i class="brand-mark" aria-hidden="true"></i>Goodok</a>
+        <nav class="nav" aria-label="Основная навигация">
+          <a href="#search">Каталог</a><a href="#saved">Избранное</a><a href="#bookings">Мои планы</a>
+        </nav>
+        <a class="account-link" href="#account"><span class="mini-avatar" aria-hidden="true">◉</span><span id="account-label">Войти</span></a>
+      </div>
+    </header>
+    <main id="main-content" class="container" tabindex="-1">
+      <p class="demo-notice" role="note"><strong>Учебная версия.</strong> Площадки, цены, условия и автоматически обновляемые даты — демонстрационные примеры. Добавление в планы не является записью в студию.</p>
+      <div id="home">
+        <section class="hero" aria-labelledby="home-title">
+          <div class="hero-copy">
+            <span class="app-mark" aria-hidden="true"><i class="brand-mark"></i></span>
+            <h1 id="home-title">Найди хобби, которое захочется попробовать</h1>
+            <p id="hero-copy"></p>
+            <div class="hero-actions"><a class="button primary" href="#search">Найти хобби <i class="arrow" aria-hidden="true"></i></a><a class="button outline" href="#quiz">Помоги мне выбрать</a></div>
+            <div class="hero-benefits"><span>Для новичков</span><span>По твоему бюджету</span><span>Можно с друзьями</span></div>
+          </div>
+          <div class="hero-image" aria-hidden="true"><img src="assets/hobby-map.webp" alt="" fetchpriority="high"></div>
+        </section>
+        <section class="discovery" aria-labelledby="discovery-title">
+          <div class="discovery-heading"><h2 id="discovery-title">С чего начнём?</h2><a href="#search">Весь каталог <i class="arrow diagonal" aria-hidden="true"></i></a></div>
+          <div class="tickets">
+            <a class="ticket workshop" href="#workshops"><div class="ticket-art" aria-hidden="true"><i class="activity-symbol layers"></i><b><i class="arrow diagonal"></i></b></div><h3>Творческие хобби</h3><span>Керамика, акварель и фотография</span></a>
+            <a class="ticket trial-ticket" href="#trials"><div class="ticket-art" aria-hidden="true"><i class="activity-symbol target"></i><b><i class="arrow diagonal"></i></b></div><h3>Попробовать впервые</h3><span>Первое знакомство с хобби</span></a>
+            <a class="ticket hot-ticket" href="#hot"><div class="ticket-art" aria-hidden="true"><i class="activity-symbol bolt"></i><b><i class="arrow diagonal"></i></b></div><h3>Чем заняться на этой неделе</h3><span>Ближайшие занятия недели</span></a>
+          </div>
+        </section>
+      </div>
+      <section id="collection" class="page-section" hidden>
+        <a class="back" href="#top">← Главная</a>
+        <h1 id="collection-title"></h1><p id="collection-note" class="page-note"></p>
+        <div id="collection-filters" class="chips" aria-label="Направление занятий"></div>
+        <div id="collection-grid" class="cards"></div>
+      </section>
+      <section id="quiz" class="page-section product-quiz" hidden>
+        <a class="back" href="#top">← Главная</a>
+        <h1>Какое хобби мне подойдёт?</h1><p class="page-note">Четыре вопроса — и несколько идей из учебного каталога.</p>
+        <div class="panel"><form id="quiz-form">
+          <label>1. Что тебе интереснее?<select id="quiz-interest" required><option value="">Выбери вариант</option><option value="create">Создать что-нибудь своими руками</option><option value="move">Больше двигаться</option><option value="learn">Научиться новому навыку</option><option value="surprise">Попробовать что-нибудь неожиданное</option></select></label>
+          <label>2. Какой бюджет комфортен?<select id="quiz-budget" required><option value="">Выбери вариант</option><option value="1500">До 1 500 ₽</option><option value="2500">До 2 500 ₽</option><option value="4000">До 4 000 ₽</option><option value="any">Бюджет не принципиален</option></select></label>
+          <label>3. С кем хочешь пойти?<select id="quiz-company" required><option value="">Выбери вариант</option><option value="solo">Один или одна</option><option value="friend">С другом</option><option value="group">В компании новых людей</option><option value="any">Неважно</option></select></label>
+          <label>4. Где удобнее заниматься?<select id="quiz-where" required><option value="">Выбери вариант</option><option value="near">Рядом с домом</option><option value="center">В центре Москвы</option><option value="online">Онлайн</option><option value="any">В любом месте</option></select></label>
+          <label id="quiz-near-row" hidden>Выбери район или метро<select id="quiz-location" disabled><option value="">Выбери местоположение</option></select></label>
+          <button type="submit" class="button primary">Подобрать хобби</button>
+        </form></div>
+        <p id="quiz-message" role="status" aria-live="polite"></p><div id="quiz-results" class="cards"></div>
+      </section>
+      <section id="activity-detail" class="page-section product-detail" hidden>
+        <a id="detail-back" class="back" href="#search">← К результатам</a>
+        <h1 id="detail-title"></h1><div id="detail-body"></div>
+      </section>
+      <section id="account" class="page-section" hidden>
+        <a class="back" href="#top">← Главная</a><h1>Личный кабинет</h1>
+        <div id="auth-box" class="account-panel">
+          <div class="auth-tabs" aria-label="Действие с аккаунтом">
+            <button type="button" data-auth="register" aria-pressed="true">Регистрация</button>
+            <button type="button" data-auth="login" aria-pressed="false">Вход</button>
+          </div>
+          <form id="auth-form">
+            <label id="name-row">Имя<input id="account-name" autocomplete="given-name" maxlength="60" required></label>
+            <label>Электронная почта<input id="account-email" type="email" autocomplete="email" maxlength="254" required></label>
+            <label>Пароль<input id="account-password" type="password" autocomplete="new-password" minlength="8" maxlength="128" placeholder="Минимум 8 символов" required></label>
+            <button class="button primary" id="auth-submit" type="submit">Создать аккаунт</button>
+          </form>
+        </div>
+        <div id="profile-box" class="account-panel" hidden>
+          <div class="identity"><div class="profile-avatar" aria-hidden="true"></div><div><h2 id="profile-name"></h2><p id="profile-email"></p></div></div>
+          <label for="avatar-file">Изображение профиля</label>
+          <input type="file" id="avatar-file" accept="image/jpeg,image/png,image/webp" aria-describedby="avatar-hint">
+          <p id="avatar-hint" class="hint">JPG, PNG или WebP до 5 МБ. Картинку можно заменить в любой момент.</p>
+          <button type="button" id="remove-avatar" class="text-button" hidden>Удалить аватар</button>
+          <div class="profile-links"><a href="#saved">Избранное ↗︎</a><a href="#bookings">Мои планы ↗︎</a></div>
+          <button type="button" id="logout" class="button secondary">Выйти из аккаунта</button>
+        </div>
+        <p id="account-message" role="status" aria-live="polite"></p><p id="account-mode" class="hint"></p>
+      </section>
+      <section id="search" class="panel search-panel" aria-labelledby="search-title">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Каталог</p>
+            <h2 id="search-title">Что вы хотите попробовать?</h2>
+            <p class="hint">Выберите нужные фильтры и нажмите «Найти занятия».</p>
+          </div>
+          <span id="search-catalog-count" class="status-pill" role="status"></span>
+        </div>
+        <form id="search-form" class="filters">
+          <label>
+            Направление
+            <select id="category">
+              <option value="">Любое направление</option>
+              <option value="Спорт">Спорт</option>
+              <option value="Танцы">Танцы</option>
+              <option value="Музыка">Музыка</option>
+              <option value="Творчество">Творчество</option>
+              <option value="Кулинария">Кулинария</option>
+              <option value="Языки">Языки</option>
+            </select>
+          </label>
+          <label>Формат занятия<select id="format"><option value="">Любой формат</option><option value="Очно">Очно</option><option value="Онлайн">Онлайн</option></select></label>
+          <label>Местоположение<select id="location"><option value="">Любой район или метро</option></select></label>
+          <label>
+            Дата не раньше
+            <input id="date" type="date" />
+          </label>
+          <label>
+            Максимальная цена, ₽
+            <input id="max-price" type="number" min="0" step="any" placeholder="Например, 3000" />
+          </label>
+          <details id="advanced-filters" class="advanced-filters">
+            <summary>Расширенные фильтры</summary>
+            <div class="advanced-fields">
+          <label class="keyword-filter">Название или ключевое слово<input id="query" type="search" placeholder="Например, рисование" /></label>
+          <label>Время дня<select id="time-period"><option value="">Любое время</option><option value="morning">Утром · до 12:00</option><option value="afternoon">Днём · 12:00–17:59</option><option value="evening">Вечером · с 18:00</option></select></label>
+              <p class="hint">Время занятий указано по Москве.</p>
+              <div class="advanced-checks">
+            <label class="trial-filter">
+              <input id="trial-only" type="checkbox" />
+              Только пробные занятия
+            </label>
+            <label class="trial-filter"><input id="weekends-only" type="checkbox" /> Только выходные · сб и вс</label>
+            <label class="trial-filter"><input id="friend-only" type="checkbox" /> Можно с другом</label>
+              </div>
+            </div>
+          </details>
+          <div class="search-actions">
+            <button aria-controls="results-grid" class="button primary" type="submit">Найти занятия</button>
+            <button id="surprise-button" class="button outline" type="button">Удиви меня</button>
+            <button id="reset-filters" class="button secondary" type="button">Сбросить фильтры</button>
+
+          </div>
+        </form>
+        <p id="form-message" class="form-message" role="status"></p>
+      </section>
+
+      <section id="results" class="results-section" aria-labelledby="results-title">
+        <div class="section-heading">
+          <div>
+
+            <h2 id="results-title" tabindex="-1">Подходящие занятия</h2>
+            <p id="surprise-note" class="page-note" hidden></p>
+          </div>
+          <div id="surprise-actions" class="results-controls" hidden>
+            <button type="button" id="next-surprise" class="button outline">Ещё идея</button>
+            <button type="button" id="back-to-results" class="button secondary">К результатам поиска</button>
+          </div>
+          <div id="sort-controls" class="results-controls">
+            <label>
+              Сортировка
+              <select id="sort-order">
+                <option value="default">По умолчанию</option>
+                <option value="price-asc">Сначала дешевле</option>
+                <option value="price-desc">Сначала дороже</option>
+                <option value="date">По ближайшей дате</option>
+              </select>
+            </label>
+            <span id="result-count" class="muted"></span>
+          </div>
+        </div>
+        <div id="results-grid" class="cards"></div>
+      </section>
+
+      <section id="how-it-works" class="panel how-it-works" aria-labelledby="how-title">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Всё просто</p>
+            <h2 id="how-title">Как это работает</h2>
+          </div>
+        </div>
+        <div class="steps-grid">
+          <article class="step-card"><span class="step-number">01</span><h3>Выберите параметры</h3><p>Укажите направление, район, дату и бюджет.</p></article>
+          <article class="step-card"><span class="step-number">02</span><h3>Сравните занятия</h3><p>Посмотрите формат, расписание и стоимость.</p></article>
+          <article class="step-card"><span class="step-number">03</span><h3>Сохраните или запланируйте</h3><p>Добавьте понравившееся в избранное или личные планы.</p></article>
+        </div>
+      </section>
+
+      <section id="saved" class="saved-section">
+        <div class="section-heading">
+          <div>
+
+            <h2>Сохранённые занятия</h2>
+          </div>
+        </div>
+        <div id="saved-grid" class="cards"></div>
+      </section>
+
+      <section id="recent" class="page-section" hidden aria-labelledby="recent-title">
+        <div class="section-heading"><h2 id="recent-title">Вы недавно смотрели</h2><button class="button secondary" id="clear-history" type="button">Очистить историю</button></div>
+        <p class="hint">Последние шесть занятий. История сохраняется для текущего профиля в этом браузере.</p>
+        <div id="recent-grid" class="cards"></div>
+      </section>
+
+      <section id="bookings" class="bookings-section" aria-labelledby="bookings-title">
+        <div class="section-heading">
+          <div>
+            <h2 id="bookings-title">Мои планы</h2>
+            <p class="bookings-description">Ваши учебные записи. Кнопка «Записаться» добавляет занятие в личный календарь; это не подтверждённая бронь у организатора. Выбранные дата и время сохраняются и не сдвигаются вместе с учебным расписанием. Чтобы убрать занятие, нажмите «Удалить из планов».</p>
+          </div>
+          <a class="button outline" href="#search">Найти занятия</a>
+        </div>
+        <div class="panel calendar" aria-label="Календарь моих планов">
+          <div class="calendar-toolbar"><button id="previous-month" class="button secondary" type="button" aria-label="Предыдущий месяц">←</button><h3 id="calendar-month" aria-live="polite"></h3><button id="next-month" class="button secondary" type="button" aria-label="Следующий месяц">→</button></div>
+          <div class="calendar-weekdays" aria-hidden="true"><span>Пн</span><span>Вт</span><span>Ср</span><span>Чт</span><span>Пт</span><span>Сб</span><span>Вс</span></div>
+          <div id="calendar-days" class="calendar-days"></div>
+          <p class="hint">Занятия показаны в выбранные даты. Наведите курсор или нажмите на занятие, чтобы посмотреть подробности. Время московское.</p>
+          <button id="nearest-plan" class="button secondary" type="button">К ближайшему занятию</button>
+          <button id="all-plans" class="button outline" type="button">Все мои занятия</button>
+        </div>
+        <p id="selected-plan-day" role="status"></p>
+        <div id="bookings-grid" class="cards" aria-live="polite"></div>
+      </section>
+
+      <section id="metrics" class="panel metrics-section">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Проверка продукта</p>
+            <h2>Метрики MVP</h2>
+          </div>
+          <button id="reset-metrics" class="button secondary" type="button">Сбросить списки и метрики</button>
+        </div>
+        <div id="metrics-grid" class="metrics-grid"></div>
+      </section>
+    </main>
+
+    <footer class="container site-footer"><a class="brand" href="#top">Goodok</a><span>Учебная афиша Москвы</span><a href="#metrics">Метрики MVP</a></footer>
+    <div id="toast" class="toast" role="status"></div>
+    <aside id="share-fallback" class="panel share-panel" hidden aria-label="Поделиться занятием">
+      <label>Ссылка на занятие — выделите и скопируйте<input id="share-url" readonly /></label>
+      <button id="close-share" class="button secondary" type="button">Закрыть</button>
+    </aside>
+    <aside id="share-menu" class="panel floating-panel" hidden role="dialog" aria-labelledby="share-title">
+      <div class="floating-heading"><h2 id="share-title">Поделиться занятием</h2><button id="close-share-menu" class="button secondary" type="button" aria-label="Закрыть меню">×</button></div>
+      <div id="share-options" class="share-options"></div>
+    </aside>
+    <aside id="calendar-preview" class="panel floating-panel calendar-preview" hidden role="dialog" aria-label="Подробности занятия">
+      <button id="close-preview" class="button secondary" type="button" aria-label="Закрыть карточку">×</button>
+      <div id="calendar-preview-body"></div>
+    </aside>
+    <dialog id="booking-dialog" class="booking-dialog" aria-labelledby="booking-title" aria-describedby="booking-summary">
+      <div class="floating-heading"><h2 id="booking-title">Запись на занятие</h2><button id="close-booking" class="button secondary" type="button" aria-label="Закрыть форму записи">×</button></div>
+      <p id="booking-summary"></p>
+      <form id="booking-form">
+        <p id="booking-availability" class="availability" role="status"></p>
+        <p class="hint">Учебная форма. Количество мест — пример, а не данные организатора. Контакты не отправляются и не сохраняются. Используйте демонстрационные данные.</p>
+        <label>Имя<input id="booking-name" name="name" autocomplete="name" maxlength="80" required /></label>
+        <label>Электронная почта<input id="booking-email" name="email" type="email" autocomplete="email" maxlength="254" required /></label>
+        <label>Телефон<input id="booking-phone" name="phone" type="tel" autocomplete="tel" placeholder="+7 999 123-45-67" maxlength="30" required /></label>
+        <p id="booking-message" class="form-message" role="status"></p>
+        <button id="booking-pay" class="button primary" type="submit">Перейти к оплате</button>
+        <p class="hint">Демонстрационный переход: платёжный сервис не подключён.</p>
+      </form>
+      <section id="payment-preview" hidden aria-live="polite">
+        <h3 id="payment-title"></h3><p id="payment-message"></p>
+        <p id="telegram-status" class="hint" role="status"></p>
+        <div class="card-actions">
+          <button id="retry-telegram" class="button outline" type="button" hidden>Отправить в Telegram повторно</button>
+          <button id="booking-to-plans" class="button primary" type="button">Открыть мои планы</button>
+        </div>
+      </section>
+    </dialog>
+    <script src="mode.js"></script>
+    <script src="accounts.js"></script>
+    <script src="goodok-product.js"></script>
+    <script src="app.js"></script>
+    <script src="profile.js"></script>
+  </body>
+</html>
