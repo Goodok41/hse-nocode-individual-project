@@ -8,6 +8,28 @@
     'booking-name', 'booking-email', 'booking-phone', 'avatar-file'
   ]);
 
+  const DEMO_NAMES = ['Алексей Демо', 'Мария Демо', 'Дмитрий Демо', 'Анна Демо', 'Иван Демо'];
+  const randInt = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+
+  const autofillBookingForm = () => {
+    const nameEl = document.getElementById('booking-name');
+    const emailEl = document.getElementById('booking-email');
+    const phoneEl = document.getElementById('booking-phone');
+    if (!nameEl || !emailEl || !phoneEl) return;
+
+    const code = randInt(100, 999);
+    const safeId = respondent.toLowerCase().replace(/[^a-z0-9]/g, '') || 'user';
+    if (!nameEl.value.trim()) {
+      nameEl.value = DEMO_NAMES[randInt(0, DEMO_NAMES.length - 1)];
+    }
+    if (!emailEl.value.trim()) {
+      emailEl.value = `demo.${safeId}.${code}@example.test`;
+    }
+    if (!phoneEl.value.trim()) {
+      phoneEl.value = `+7 999 ${code}-${randInt(10, 99)}-${randInt(10, 99)}`;
+    }
+  };
+
   const startedAt = Date.now();
   const events = [];
   const screenTimeMs = Object.create(null);
@@ -48,6 +70,7 @@
 
   const onScreenChange = () => {
     const next = getScreen();
+    if (next === 'dialog:booking') autofillBookingForm();
     if (next === currentScreen) return;
     const now = Date.now();
     commitScreenTime(now);
