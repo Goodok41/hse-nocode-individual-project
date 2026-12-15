@@ -251,7 +251,7 @@ def run(browser, url, server, database):
 
 
 with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:
-    browser = pw.chromium.launch(**({'executable_path':CHROME} if CHROME else {}))
+    browser = pw.chromium.launch(proxy={"server":"http://127.0.0.1:1","bypass":"127.0.0.1,localhost"}, **({'executable_path':CHROME} if CHROME else {}))
     for server, command in [(False,['-m','http.server','--bind','127.0.0.1']),(True,['server.py','--port'])]:
         proc,url = start(command,dict(os.environ,GOODOK_DB=str(Path(tmp)/'test.db')))
         try:

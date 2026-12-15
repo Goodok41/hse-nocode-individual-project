@@ -27,6 +27,7 @@ frame.onload = async () => {
   const surprise = () => get('surprise-button').click();
   const search = () => doc.querySelector('.search-actions .primary').click();
   const setFilter = (id, value, eventName = 'change') => {
+    if (id === 'category') return doc.querySelector('#category input[value="' + value + '"]').click();
     get(id).value = value;
     get(id).dispatchEvent(new frame.contentWindow.Event(eventName, {bubbles: true}));
   };
@@ -77,8 +78,9 @@ frame.onload = async () => {
     }
     get('trial-only').click();
     assert(ids().join() === previousIds && get('result-count').textContent === previousCount, 'Pending trial filter');
+    assert(get('forecast').textContent.includes('1 занятие') && get('forecast').textContent.includes('Найти занятия'), 'Pending forecast');
     search();
-    assert(ids().join() === '7' && get('result-count').textContent === '1 вариант', 'One submit applies every filter');
+    assert(ids().join() === '7'  && get('result-count').textContent === '1 вариант', 'One submit applies every filter');
     setFilter('max-price', '1199', 'input');
     surprise();
     assert(ids().length === 1 && get('surprise-note').textContent, 'Recommendation ignores draft filters');
@@ -98,7 +100,7 @@ frame.onload = async () => {
     surprise();
     assert(ids().length === 1, 'Invalid budget does not block the recommendation');
     get('reset-filters').click();
-    assert(ids().length === 1 && get('max-price').value === '', 'Reset clears form without replacing recommendation');
+    assert(ids().length === 20 && get('max-price').value === '' && get('surprise-actions').hidden, 'Reset exits recommendation');
     search();
     assert(ids().length === 20, 'Submitting cleared filters restores normal search');
     setFilter('category', 'Творчество');
@@ -106,7 +108,7 @@ frame.onload = async () => {
     assert(ids().join() === creative, 'Creativity excludes past activities');
     get('reset-filters').click();
     get('trial-only').click();
-    assert(ids().join() === creative, 'Trial filter waits for submit');
+    assert(ids().join() === previousIds && get('result-count').textContent === previousCount, 'Trial filter waits for submit');
     search();
     assert(ids().join() === trials.map(a=>a.id).join(), 'Submitted trial filter');
     const sort = value => {
@@ -175,7 +177,7 @@ frame.onload = async () => {
     get('search-form').reset();
     get('trial-only').checked = true;
     get('reset-filters').click();
-    assert(get('date').value === '' && !get('trial-only').checked && ids().join() === fromDate(laterDate), 'Reset keeps the last search visible');
+    assert(get('date').value === '' && !get('trial-only').checked && ids().length === 20, 'Reset restores catalog immediately');
     search();
     assert(ids().length === 20, 'Search with cleared controls restores upcoming catalog');
     document.querySelector('#report').textContent = 'PASS: search, surprise, future-date filtering, date lower bound, reset, trial, sorting, favorites, bookings, validation and responsive layout';

@@ -34,7 +34,7 @@ const GoodokProduct = (function productFactory(){
   const timePeriod = time => Number(time.split(':')[0]) < 12 ? 'morning' : Number(time.split(':')[0]) < 18 ? 'afternoon' : 'evening';
   function filter(items,f={},now=Date.now()){
     const words = normalize(f.query).split(/\s+/).filter(Boolean);
-    return items.filter(a=>future(a,now)&&words.every(word=>normalize(`${a.title} ${a.description} ${a.category}`).includes(word))&&(!f.timePeriod||timePeriod(a.time)===f.timePeriod)&&(!f.weekendsOnly||[0,6].includes(new Date(a.date+'T12:00:00Z').getUTCDay()))&&(!f.category||a.category===f.category)&&(!f.format||a.format===f.format)&&(!f.location||f.format==='Онлайн'||(a.format==='Очно'&&[a.location,a.district,a.metro].includes(f.location)))&&(!f.date||a.date>=f.date)&&Number.isFinite(a.firstPrice)&&a.firstPrice<=(f.maxPrice??Infinity)&&(!f.trialOnly||a.trial===true)&&(!f.friendOnly||a.friend===true));
+    return items.filter(a=>future(a,now)&&words.every(word=>normalize(`${a.title} ${a.description} ${a.category}`).includes(word))&&(!f.timePeriod||timePeriod(a.time)===f.timePeriod)&&(!f.weekendsOnly||[0,6].includes(new Date(a.date+'T12:00:00Z').getUTCDay()))&&(f.categories ? !f.categories.length||f.categories.includes(a.category) : !f.category||a.category===f.category)&&(!f.format||a.format===f.format)&&(!f.location||f.format==='Онлайн'||(a.format==='Очно'&&[a.location,a.district,a.metro].includes(f.location)))&&(!f.date||a.date>=f.date)&&Number.isFinite(a.firstPrice)&&a.firstPrice<=(f.maxPrice??Infinity)&&(!f.trialOnly||a.trial===true)&&(!f.friendOnly||a.friend===true));
   }
   function recommend(items,q,now=Date.now()){
     if(q.where==='near'&&!q.location)return [];

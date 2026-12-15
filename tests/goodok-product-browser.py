@@ -13,7 +13,7 @@ base=f'http://127.0.0.1:{http.server_port}/index.html'
 try:
     with sync_playwright() as pw:
         chromium=os.environ.get('CHROMIUM_PATH') or shutil.which('chromium')
-        browser=pw.chromium.launch(**({'executable_path':chromium} if chromium else {}))
+        browser=pw.chromium.launch(proxy={"server":"http://127.0.0.1:1","bypass":"127.0.0.1,localhost"}, **({'executable_path':chromium} if chromium else {}))
         context=browser.new_context(viewport={'width':1200,'height':900})
         page=context.new_page()
         errors=[]
@@ -31,7 +31,7 @@ try:
         page.locator('.hero-actions a[href="#search"]').click()
         count(20)
         assert page.evaluate('activities.every(a => isUpcoming(a))')
-        page.locator('#category').select_option('Спорт')
+        page.locator('#category input[value="Спорт"]').check()
         page.locator('#format').select_option('Очно')
         page.locator('#location').select_option('Славянский бульвар')
         page.locator('#max-price').fill('1200')

@@ -102,19 +102,10 @@
           </div>
           <span id="search-catalog-count" class="status-pill" role="status"></span>
         </div>
-        <form id="search-form" class="filters">
-          <label>
-            Направление
-            <select id="category">
-              <option value="">Любое направление</option>
-              <option value="Спорт">Спорт</option>
-              <option value="Танцы">Танцы</option>
-              <option value="Музыка">Музыка</option>
-              <option value="Творчество">Творчество</option>
-              <option value="Кулинария">Кулинария</option>
-              <option value="Языки">Языки</option>
-            </select>
-          </label>
+        <form id="search-form" class="filters" novalidate>
+          <fieldset id="category">
+            <legend>Направления · можно выбрать несколько</legend>
+          </fieldset>
           <label>Формат занятия<select id="format"><option value="">Любой формат</option><option value="Очно">Очно</option><option value="Онлайн">Онлайн</option></select></label>
           <label>Местоположение<select id="location"><option value="">Любой район или метро</option></select></label>
           <label>
@@ -141,6 +132,11 @@
               </div>
             </div>
           </details>
+          <div class="catalog-feedback">
+            <div id="active-filters"></div>
+            <strong id="forecast" aria-live="polite"></strong>
+            <div id="recovery"></div>
+          </div>
           <div class="search-actions">
             <button aria-controls="results-grid" class="button primary" type="submit">Найти занятия</button>
             <button id="surprise-button" class="button outline" type="button">Удиви меня</button>

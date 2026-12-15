@@ -274,40 +274,130 @@ function setResults(items, suggestion = null) {
   $("#surprise-note").hidden = !showingSurprise;
   $("#surprise-actions").hidden = !showingSurprise;
   $("#sort-controls").hidden = showingSurprise;
-  formMessage.textContent = "";
   renderResults(items);
+  if (showingSurprise) updateCatalog();
 }
 
-function submitSearch(event) {
-  event.preventDefault();
-  if (!searchForm.reportValidity()) return;
-  const query = $("#query").value;
-  const timePeriod = $("#time-period").value;
-  const weekendsOnly = $("#weekends-only").checked;
-  const category = $("#category").value;
-  const location = $("#location").value;
-  const date = $("#date").value;
+const directions = [];
+const fields = [
+  ["categories", "направления"], ["format", "формат"], ["location", "местоположение"],
+  ["date", "дату начала"], ["maxPrice", "ограничение по цене"], ["query", "ключевое слово"],
+  ["timePeriod", "время дня"], ["trialOnly", "условие «Только пробные»"],
+  ["weekendsOnly", "условие «Только выходные»"], ["friendOnly", "условие «Можно с другом»"]
+];
+const fieldControl = key => $("#" + key.replace(/[A-Z]/g, c => "-" + c.toLowerCase()));
+let appliedFilters;
+
+function readFilters() {
+  syncFormat();
+  const values = {categories: directions.filter(input => input.checked).map(input => input.value)};
+  for (const [key] of fields.slice(1)) {
+    const control = fieldControl(key);
+    values[key] = control.type === "checkbox" ? control.checked : control.value.trim();
+  }
   const price = $("#max-price");
-  const maxPrice = price.value === "" ? Infinity : Number(price.value);
-  const trialOnly = $("#trial-only").checked;
-  const format = $("#format").value;
-  const friendOnly = $("#friend-only").checked;
+  values.maxPrice = price.value === "" ? Infinity : Number(price.value);
+  const {date, maxPrice, location, format} = values;
   let error = "";
   if (price.validity?.badInput || (price.value !== "" && (!Number.isFinite(maxPrice) || maxPrice < 0))) {
     error = "Введите корректную максимальную цену — ноль или больше.";
   } else if ($("#date").validity?.badInput || (date && !isValidISODate(date))) {
     error = "Проверьте фильтры. Укажите полную дату.";
-  } else if ((category && !activities.some(a => a.category === category)) || (location && !GoodokProduct.locations(activities).includes(location)) || (format && !["Очно","Онлайн"].includes(format))) {
-    error = "Проверьте фильтры. Выберите направление и район из списка.";
+  } else if ((location && !GoodokProduct.locations(activities).includes(location)) || (format && !["Очно","Онлайн"].includes(format))) {
+    error = "Проверьте формат и район.";
   }
-  if (error) {
-    formMessage.textContent = error;
+  return {values, error};
+}
+
+function removeButton(key, label, name, category) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.textContent = label;
+  button.setAttribute("aria-label", name);
+  button.dataset.track = (label === name ? "Подсказка " : "Фильтр ") + name.split(" · ")[0];
+  button.addEventListener("click", () => {
+    if (key === "categories") {
+      for (const input of directions) if (!category || input.value === category) input.checked = false;
+    } else {
+      const control = fieldControl(key);
+      if (control.type === "checkbox") control.checked = false;
+      else control.value = "";
+    }
+    updateCatalog(true);
+    $("#search-form button[type=submit]").focus({preventScroll:true});
+  });
+  return button;
+}
+
+function lessonCount(n) {
+  const end = n % 10;
+  const word = n % 100 >= 11 && n % 100 <= 14 ? "занятий" :
+    end === 1 ? "занятие" : end >= 2 && end <= 4 ? "занятия" : "занятий";
+  return n + " " + word;
+}
+
+function showRecovery(items, now, values, active) {
+  const box = $("#recovery");
+  if (!items.length) {
+    box.textContent = "Предстоящих занятий пока нет.";
     return;
   }
-  lastSearchResults = GoodokProduct.filter(upcomingActivities(),{category,location,format,date,maxPrice,trialOnly,friendOnly,query,timePeriod,weekendsOnly});
-  setResults(lastSearchResults);
-  goToResults();
-  changeActivity("search",null,lastSearchResults.length > 0);
+  const options = active.map(([key, name]) => {
+    const count = GoodokProduct.filter(items, {...values, [key]: undefined}, now).length;
+    return {key, name, count};
+  }).filter(option => option.count).sort((a,b) => b.count - a.count);
+  box.textContent = "По этим условиям занятий нет. " + (options.length ?
+    "Можно снять одно условие." : "Измените несколько условий или нажмите «Сбросить фильтры».");
+  for (const {key, name, count} of options.slice(0,3)) {
+    const label = "Убрать " + name + " · " + lessonCount(count);
+    box.append(removeButton(key, label, label));
+  }
+}
+
+function updateCatalog(apply = false, scroll = false, track = true) {
+  const {values, error} = readFilters();
+  const forecast = $("#forecast");
+  const chips = $("#active-filters");
+  chips.replaceChildren();
+  $("#recovery").replaceChildren();
+  formMessage.textContent = error;
+  const active = fields.filter(([key]) => key === "categories" ? values.categories.length :
+    key === "maxPrice" ? Number.isFinite(values.maxPrice) : values[key]);
+  for (const [key, name] of active) {
+    if (key === "categories") {
+      for (const value of values.categories) chips.append(removeButton(key, value + " ×", "Убрать " + value, value));
+      continue;
+    }
+    const value = values[key];
+    const label = {maxPrice:"До " + value + " ₽", date:"С " + value, query:"Поиск «" + value + "»",
+      timePeriod:$("#time-period").selectedOptions?.[0]?.text, trialOnly:"Пробные",
+      weekendsOnly:"Выходные", friendOnly:"С другом"}[key] || value;
+    chips.append(removeButton(key, label + " ×", "Убрать " + name));
+  }
+  if (error) {
+    forecast.textContent = "Исправьте ошибку и нажмите «Найти занятия».";
+    return;
+  }
+  const now = Date.now();
+  const items = upcomingActivities(now);
+  const matches = GoodokProduct.filter(items, values, now);
+  const signature = JSON.stringify(values);
+  if (apply) {
+    appliedFilters = signature;
+    lastSearchResults = matches;
+    setResults(matches);
+    if (track) changeActivity("search", null, matches.length > 0);
+  }
+  const pending = showingSurprise || appliedFilters !== signature;
+  forecast.textContent = "По форме подходит " + lessonCount(matches.length) +
+    (pending ? ". Нажмите «Найти занятия»." : "");
+  if (!pending && !matches.length) showRecovery(items, now, values, active);
+  if (scroll && matches.length) goToResults();
+}
+
+function submitSearch(event) {
+  event.preventDefault();
+  updateCatalog(true, true);
 }
 
 function goToResults() {
@@ -332,20 +422,27 @@ function showSurprise() {
 // Render the local catalog even when an embedded preview disallows native form submission.
 $("#search-form button[type=submit]").addEventListener("click", submitSearch);
 searchForm.addEventListener("submit", submitSearch);
-searchForm.addEventListener("invalid", event => {
-  formMessage.textContent = event.target.validationMessage;
-}, true);
-searchForm.addEventListener("input", () => { formMessage.textContent = ""; });
+searchForm.addEventListener("input", () => updateCatalog());
+searchForm.addEventListener("change", event => {
+  // Не удаляем кнопку под указателем при потере фокуса текстовым полем.
+  if (event.target.tagName === "SELECT" || event.target.type === "date") updateCatalog();
+});
+$("#max-price").addEventListener("keydown", event => {
+  if (event.key === "Enter" && !event.isComposing) {
+    event.preventDefault();
+    if (!event.repeat) updateCatalog(true);
+  }
+});
 $("#surprise-button").addEventListener("click", showSurprise);
 $("#next-surprise").addEventListener("click", showSurprise);
 $("#back-to-results").addEventListener("click", () => {
   setResults(lastSearchResults);
+  updateCatalog();
   goToResults();
 });
 $("#reset-filters").addEventListener("click", () => {
   searchForm.reset();
-  syncFormat();
-  formMessage.textContent = "";
+  updateCatalog(true, false, false);
 });
 $("#sort-order").addEventListener("change", () => renderResults(currentResults));
 
@@ -458,8 +555,15 @@ function renderQuizResults(){
 function syncFormat(){const online=$("#format").value==="Онлайн";if(online)$("#location").value="";$("#location").disabled=online;}
 function syncQuizNear(){const near=$("#quiz-where").value==="near";$("#quiz-near-row").hidden=!near;$("#quiz-location").disabled=!near;$("#quiz-location").required=near;if(!near)$("#quiz-location").value="";}
 function initProduct(){
-  for (const category of [...new Set(activities.map(a => a.category))]) {
-    if (!["Спорт","Танцы","Музыка","Творчество","Кулинария","Языки"].includes(category)) $("#category").add(new Option(category,category));
+  for (const category of new Set(activities.map(a => a.category))) {
+    const label = document.createElement("label");
+    const input = document.createElement("input");
+    input.type = "checkbox";
+    input.id = "direction-" + directions.length;
+    input.value = category;
+    directions.push(input);
+    label.append(input, category);
+    $("#category").append(label);
   }
   for(const selector of ["#location","#quiz-location"]){const select=$(selector);for(const place of GoodokProduct.locations(activities))select.add(new Option(place,place));}
   $("#format").addEventListener("change",syncFormat);
@@ -739,7 +843,7 @@ $("#booking-form").addEventListener('submit',async event=>{
   finally{bookingBusy=false;$("#booking-pay").disabled=false;$("#close-booking").disabled=false;}
 });
 
-const MAKE_WEBHOOK_URL = "https://hook.us2.make.com/ve92w6cfcbbhzydtjie3orb7ruj8di3l";
+const MAKE_WEBHOOK_URL = "";
 let lastTelegramPayload = null;
 let telegramBusy = false;
 
@@ -747,8 +851,8 @@ async function sendTelegramBooking(payload) {
   const statusEl = $("#telegram-status");
   const retryBtn = $("#retry-telegram");
   if (!statusEl || !payload || telegramBusy) return;
-  if (typeof fetch !== "function" || !/^https?:$/.test(window.location.protocol)) {
-    statusEl.textContent = "Уведомление в Telegram доступно на веб-версии сайта.";
+  if (!MAKE_WEBHOOK_URL || typeof fetch !== "function" || !/^https?:$/.test(window.location.protocol)) {
+    statusEl.textContent = "В учебной версии уведомления в Telegram отключены.";
     if (retryBtn) retryBtn.hidden = true;
     return;
   }
@@ -784,6 +888,7 @@ $("#retry-telegram")?.addEventListener('click', () => {
 });
 $("#booking-to-plans").addEventListener('click',()=>{closeBookingForm();window.location.hash='bookings';});
 initProduct();
+updateCatalog(true, false, false);
 restoreBookingDates();
 renderHeroStats();
 renderCollections();

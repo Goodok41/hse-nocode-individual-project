@@ -4,7 +4,7 @@
   if (!respondent) return;
 
   const SENSITIVE_IDS = new Set([
-    'account-name', 'account-email', 'account-password',
+    'query', 'account-name', 'account-email', 'account-password',
     'booking-name', 'booking-email', 'booking-phone', 'avatar-file'
   ]);
 
@@ -108,7 +108,7 @@
     if (bar && bar.contains(e.target)) return;
     const el = e.target.closest('button, a, summary, input[type="checkbox"], [role="button"]');
     if (!el) return;
-    const label = (el.getAttribute('aria-label') || el.textContent || el.value || '')
+    const label = (el.dataset.track || el.getAttribute('aria-label') || el.textContent || el.value || '')
       .replace(/\s+/g, ' ')
       .trim()
       .slice(0, 60);

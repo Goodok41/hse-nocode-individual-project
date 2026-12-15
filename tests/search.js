@@ -5,11 +5,22 @@ function harnessTests(app,product,profile,accounts){
  function harness(storage={},date="2026-12-06T15:00:00+03:00"){
   const elements=new Map();const callbacks={};const wcb={};
   class FixedDate extends Date{constructor(...a){super(...(a.length?a:[date]));}static now(){return Date.parse(date);}}
-  const doc={querySelectorAll(){return[]},querySelector(sel){if(!elements.has(sel))elements.set(sel,{value:"",checked:false,hidden:false,innerHTML:"",textContent:"",options:[],addEventListener(k,f){(this.events??={})[k]=f},add(o){this.options.push(o)},reportValidity(){return true},reset(){for(const id of ["#category","#location","#format","#date","#max-price","#query","#time-period"])doc.querySelector(id).value="";for(const id of ["#trial-only","#friend-only","#weekends-only"])doc.querySelector(id).checked=false},classList:{add(){},remove(){}},focus(){},scrollIntoView(){}});return elements.get(sel)},addEventListener(k,f){(callbacks[k]??=[]).push(f)}};
+  const nodes=[];
+  const doc={createElement(tag){
+    const node={tag,checked:false,dataset:{},children:[],append(...items){this.children.push(...items)},
+      replaceChildren(){this.children=[];this.textContent=""},setAttribute(k,v){this[k]=v},
+      addEventListener(k,f){(this.events??={})[k]=f}};
+    nodes.push(node);
+    return node;
+  },querySelectorAll(){return[]},querySelector(sel){if(!elements.has(sel))elements.set(sel,Object.assign(doc.createElement("div"),{type:sel.endsWith("-only")?"checkbox":"text",value:"",checked:false,hidden:false,innerHTML:"",textContent:"",options:[],addEventListener(k,f){(this.events??={})[k]=f},add(o){this.options.push(o)},reportValidity(){return true},reset(){for(const node of nodes)node.checked=false;for(const id of ["#category","#location","#format","#date","#max-price","#query","#time-period"])doc.querySelector(id).value="";for(const id of ["#trial-only","#friend-only","#weekends-only"])doc.querySelector(id).checked=false},classList:{add(){},remove(){}},focus(){},scrollIntoView(){}}));return elements.get(sel)},addEventListener(k,f){(callbacks[k]??=[]).push(f)}};
   const ls={getItem:k=>storage[k]??null,setItem:(k,v)=>storage[k]=String(v)};
   const win={location:{hash:"#search",href:"http://localhost/"},addEventListener:(k,f)=>wcb[k]=f,setTimeout(){},scrollTo(){},confirm(){return true}};
   const api=new Function("Date","document","localStorage","window","Option",product+"\n"+app+`\nreturn {activities,GoodokProduct,state,applyProfile,changeActivity,submitSearch,showSurprise,renderPage,route,resultWord,upcomingActivities,isUpcoming,sortedResults,renderDetail,getResults:()=>currentResults,ownerKey,wait:()=>accountWrites};`)(FixedDate,doc,ls,win,function Option(t,v){this.text=t;this.value=v;});
-  return {...api,doc,win,storage,el:id=>doc.querySelector("#"+id),search(f={}){doc.querySelector("#search-form").reset();for(const [k,v] of Object.entries(f)){const e=doc.querySelector("#"+k);if(typeof v==="boolean")e.checked=v;else e.value=String(v);}api.submitSearch({preventDefault(){}})},go(hash){win.location.hash="#"+hash;api.renderPage()},click(k,id){if(k==="booking"){api.changeActivity("bookings",id,true);return;}const ev={target:{closest:s=>s==="."+k+"-button"?{dataset:{id:String(id)}}:null},button:0};for(const f of callbacks.click??[])f(ev)},quiz(f){for(const [k,v] of Object.entries(f))doc.querySelector("#quiz-"+k).value=v;const el=doc.querySelector("#quiz-form");el.events.submit({preventDefault(){},currentTarget:el})}};
+  return {...api,doc,win,storage,el:id=>doc.querySelector("#"+id),search(f={}){doc.querySelector("#search-form").reset();for(const [k,v] of Object.entries(f)){if(k==="category"){
+    for(const input of nodes.filter(n=>n.tag==="input"))input.checked=[v].flat().includes(input.value);
+    continue;
+   }
+   const e=doc.querySelector("#"+k);if(typeof v==="boolean")e.checked=v;else e.value=String(v);}api.submitSearch({preventDefault(){}})},go(hash){win.location.hash="#"+hash;api.renderPage()},click(k,id){if(k==="booking"){api.changeActivity("bookings",id,true);return;}const ev={target:{closest:s=>s==="."+k+"-button"?{dataset:{id:String(id)}}:null},button:0};for(const f of callbacks.click??[])f(ev)},quiz(f){for(const [k,v] of Object.entries(f))doc.querySelector("#quiz-"+k).value=v;const el=doc.querySelector("#quiz-form");el.events.submit({preventDefault(){},currentTarget:el})}};
  }
  new Function(profile);new Function(accounts);
  const a=harness(),ids=()=>a.getResults().map(x=>x.id).join();check(a.activities.length===20&&a.activities.every(x=>a.isUpcoming(x)),"initial 20 future sessions");
@@ -21,7 +32,20 @@ function harnessTests(app,product,profile,accounts){
  a.click("booking",7);check(a.state.bookings.length===1,"no duplicate plans");
  a.go("search");check(ids()==="7"&&a.el("location").value==="Славянский бульвар","return retains filters");
  a.search({"max-price":0,category:"Спорт"});check(ids()===""&&a.el("results-grid").innerHTML.includes("изменить условия"),"empty result");
- a.search({format:"Онлайн"});check(ids()==="3,9,12,16,19","online filter");
+ const advice=a.el("recovery").children;
+ check(advice[0].textContent==="Убрать ограничение по цене · 2 занятия","ranked price recovery");
+ advice[0].events.click();check(ids()==="2,7","promised sports count");
+ a.search({category:["Спорт","Шахматы"],format:"Очно"});
+ check(ids()==="2,7,20","OR with shared format");
+ a.el("active-filters").children[0].events.click();check(ids()==="20","remove one direction");
+ a.el("active-filters").children[0].events.click();check(a.getResults().length===15,"remove last direction");
+ a.search({query:"неттакогослова",date:"2099-12-01"});
+ check(!a.el("recovery").children.length&&a.el("recovery").textContent.includes("несколько"),"two blockers");
+ const empty=harness();empty.activities.length=0;empty.search();
+ check(empty.el("recovery").textContent.includes("пока нет")&&!empty.el("recovery").children.length,"empty catalog");
+ check(a.GoodokProduct.filter(a.activities,{category:"Спорт"},Date.parse("2026-12-06")).length===2,"legacy category");
+ a.search({"max-price":0});check(ids()==="12","free only");
+ a.search({format:"Онлайн",location:"Западный"});check(a.el("location").disabled&&!a.el("location").value,"online clears location");check(ids()==="3,9,12,16,19","online filter");
  a.search({"friend-only":true});check(a.getResults().every(x=>x.friend===true)&&!ids().split(",").includes("3"),"unknown friend excluded");
  a.search({date:"2026-02-30"});check(a.el("form-message").textContent.includes("дат"),"invalid date");
  a.search({"max-price":-1});check(a.el("form-message").textContent.includes("цен"),"invalid budget");
